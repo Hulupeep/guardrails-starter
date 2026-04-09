@@ -35,7 +35,17 @@ If you can't answer all six, stop and figure them out first. Guessing on these p
 
 **Goal**: block obviously-bad commits at the developer's machine before they reach CI. The pre-push hook specifically blocks stale branches from being pushed.
 
-**Steps**:
+**Recommended steps (via `@colmbyrne/specflow`)**:
+
+1. `npm install --save-dev husky prettier @commitlint/cli @commitlint/config-conventional` — supporting tools
+2. `npx @colmbyrne/specflow init .` — installs all four hooks (pre-commit, commit-msg, post-commit, pre-push) AND wires up `.claude/settings.json` for Claude Code tool hooks
+3. `npx @colmbyrne/specflow verify` — section 13 should show all hook files `✅ current` and all matchers `✅ wired`
+4. Create `commitlint.config.js` and `.prettierrc.json` from [`03-package-configs.md`](03-package-configs.md)
+
+**Why specflow is the recommended path**: it ships versioned copies of every hook, handles updates via `npx @colmbyrne/specflow update .`, includes the Tier 1 pre-push branch freshness check automatically (v0.5.0+), ships the file-scoped pipeline compliance regression detector automatically (v0.5.0+), and correctly wires the `Edit` matcher in `.claude/settings.json` for Claude Code users (v0.5.1+ fixed a `jq` dedupe bug that was silently dropping it in v0.5.0).
+
+**Manual fallback steps** (only if `npx` / npm registry access is unavailable, or if you want to diverge from the specflow-shipped version):
+
 1. `npm install --save-dev husky prettier @commitlint/cli @commitlint/config-conventional`
 2. `npx husky init` — creates `.husky/` directory
 3. Copy the hook contents from [`02-husky-hooks.md`](02-husky-hooks.md) for each file:
@@ -45,13 +55,13 @@ If you can't answer all six, stop and figure them out first. Guessing on these p
 4. `chmod +x .husky/pre-commit .husky/commit-msg .husky/pre-push`
 5. Create `commitlint.config.js` and `.prettierrc.json` from [`03-package-configs.md`](03-package-configs.md)
 
-**Validation**:
+**Validation** (both paths):
 - Make a commit with bad formatting → should block
 - Make a commit with message "fix stuff" (no conventional format) → should block
 - Reset your branch to a commit 10 behind main, try to push → should block with the freshness check
 - All three should show clear error messages pointing at the fix
 
-**Time**: 1 hour including the three validation tests.
+**Time**: 30 minutes via specflow, 1 hour via manual path, including the three validation tests.
 
 ## Phase 3 — GitHub Actions CI + branch protection (Tier 2, ~1 hour)
 

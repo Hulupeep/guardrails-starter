@@ -2,16 +2,50 @@
 
 Ready-to-copy contents for the `.husky/` directory. Includes the critical `pre-push` freshness check (Tier 1) and the standard pre-commit / commit-msg / post-commit hooks (Tier 4 hygiene).
 
-## Install husky
+## Recommended install path: specflow (one command)
 
-Before adding any hooks, install husky and the supporting tools:
+The fastest and most reliable way to install all the hooks in this document is via `@colmbyrne/specflow`, which ships a versioned copy of every hook and wires them up in one command:
+
+```sh
+# 1. Install the husky supporting tools (specflow doesn't install these for you)
+npm install --save-dev husky prettier @commitlint/cli @commitlint/config-conventional
+
+# 2. Let specflow install and wire up all the hooks
+npx @colmbyrne/specflow init .
+
+# 3. Verify everything wired correctly
+npx @colmbyrne/specflow verify
+```
+
+This installs `.husky/pre-commit`, `.husky/commit-msg`, `.husky/post-commit`, `.husky/pre-push`, AND the Claude Code tool hooks in `.claude/hooks/` (if you're using Claude Code). Section 13 of `verify` shows which hooks are current, outdated, or missing.
+
+**To update hooks later** when specflow ships new versions:
+
+```sh
+npx @colmbyrne/specflow update .
+npx @colmbyrne/specflow verify
+```
+
+**Why this is recommended over manual copy-paste**:
+
+- **The pre-push branch freshness check ships automatically** (v0.5.0+). You don't need to hand-paste the hook from this doc.
+- **The file-scoped pipeline compliance regression detector ships automatically** (v0.5.0+). File-scoped means it exits silently on writes to files unrelated to the journey pipeline — no more alarm fatigue from whole-repo scans.
+- **`.claude/settings.json` wiring is correct** for Claude Code tool hooks, including the `Edit` matcher that v0.5.1 specifically fixed (earlier versions had a `jq` dedupe bug that silently dropped it).
+- **Updates are one command** instead of copy-pasting every hook script change from this kit.
+- **Versioned and auditable** — `verify` section 13 shows exactly which hooks are current and which are stale.
+
+The rest of this document lists each hook's contents for reference, so you can understand what specflow installs. **Use the manual contents below only if you can't use `npx` (offline / network-restricted environments), or if you want to diverge from the specflow-shipped version for project-specific reasons.**
+
+## Manual install (fallback path)
+
+If you can't use specflow, install husky manually:
 
 ```sh
 npm install --save-dev husky prettier @commitlint/cli @commitlint/config-conventional
 npx husky init
 ```
 
-This creates `.husky/` and adds a `prepare` script to `package.json` so husky re-installs on `npm install`.
+This creates `.husky/` and adds a `prepare` script to `package.json` so husky re-installs on `npm install`. Then copy each hook's contents from the sections below into the corresponding file.
 
 ## Pre-commit hook (Tier 4)
 

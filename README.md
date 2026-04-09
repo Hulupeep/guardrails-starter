@@ -26,6 +26,26 @@ A self-contained template kit for standing up a new GitHub repository with produ
 2. Work through the phases in order — **Tier 1 items first** (preview deploys, smoke test, pre-push hook, PR template)
 3. Reference the numbered content files (`01-*.md` through `05-*.md`) for ready-to-copy file contents
 
+## About specflow (the underlying toolchain)
+
+Most of the hooks in this kit are installed and managed by **`@colmbyrne/specflow`** — an npm package that ships:
+
+- An installer: `npx @colmbyrne/specflow init .` — wires up `.husky/` and `.claude/hooks/` in one command
+- An updater: `npx @colmbyrne/specflow update .` — pulls the latest hook versions when new ones ship
+- A verifier: `npx @colmbyrne/specflow verify` — reports which hooks are installed, which are outdated, and which matchers are wired in `.claude/settings.json` for Claude Code tool hooks
+- The actual hook scripts (`pre-commit`, `pre-push`, `commit-msg`, `post-commit`, `check-pipeline-compliance.sh`) in a version-tracked package
+
+**You can install the hooks manually** by copying the file contents from [`02-husky-hooks.md`](02-husky-hooks.md) into your repo. **But the recommended path is to let specflow manage them**, because:
+
+- **Versioned and auditable** — section 13 of `verify` shows which hooks are current, outdated, or missing. Manual copies drift.
+- **One-command updates** — `npx @colmbyrne/specflow update .` pulls the latest, including the pre-push branch freshness check (ships with v0.5.0+) and the file-scoped pipeline compliance regression detector (also v0.5.0+).
+- **Correct wiring for Claude Code** — if you use Claude Code, the installer handles `.claude/settings.json` matcher registration correctly. v0.5.1 specifically fixed a `jq` dedupe bug that was silently dropping the `Edit` matcher during the v0.5.0 install.
+- **Multicheck integration** — if you use the multicheck protocol (Phase 7), specflow is the toolchain that ships the reviewer/builder hooks, the watchdog script, and the contract scanner. Using specflow means you get multicheck wiring for free.
+
+**Use specflow as the install path in Phases 2 and 7**. Use the manual file contents in `02-husky-hooks.md` only as a reference for what each hook does, or as a fallback if `npx` / npm registry access isn't available in your environment.
+
+Specflow is open source, shipped via npm as `@colmbyrne/specflow`, and maintained alongside the [multicheck protocol repo](https://github.com/Hulupeep/multicheck). Version as of this kit's writing: v0.5.1.
+
 ## File index
 
 | File | Purpose |
@@ -72,7 +92,6 @@ The phases in `INSTRUCTIONS.md` are ordered by **product value**, not by enginee
 - **Deployment configuration for a specific cloud** (Vercel/Netlify/Render/Fly/Railway). Covered in `INSTRUCTIONS.md` as pointers, not config — because every provider has slightly different setup and this kit aims to be provider-agnostic.
 - **Source code scaffolding**. No React/Next/Express boilerplate. That's what `create-next-app`, `create-react-app`, or framework CLIs are for.
 - **Database schema**. Domain-specific, not template-able.
-- **LICENSE file**. Add one yourself based on your project's needs.
 - **A specific test framework other than Jest**. If you prefer Vitest, adapt the contract test starter in `04-test-starters.md`.
 
 ## Caveats and known limitations
