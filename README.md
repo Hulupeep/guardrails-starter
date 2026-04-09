@@ -95,4 +95,4 @@ This kit is distilled from:
 
 ## License
 
-TBD — add one when you publish this.
+MIT — see [`LICENSE`](LICENSE) for the full text. Free to use, fork, adapt, and redistribute.
